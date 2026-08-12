@@ -6,7 +6,7 @@ import numpy as np # PARA MANIPULAÇÃO DE MATRIZES E VETORES (PACOTE NUMÉRICO)
 import matplotlib.pyplot as plt # PARA PLOTAR GRÁFICOS
 import os #PARA BUSCAR O NOME DOS ARQUIVOS
 
-def conta_todas(img, LIMIAR, mostrar_passos):
+def conta_todas(img, limiar_classifica, limiar_detecta, mostrar_passos):
 
     print('mostrar passos? ', mostrar_passos)
 
@@ -66,7 +66,7 @@ def conta_todas(img, LIMIAR, mostrar_passos):
         dp=1.0,
         minDist=13,
         param1=75,
-        param2=29,
+        param2=limiar_detecta,
         minRadius=3,
         maxRadius=30
     )
@@ -103,7 +103,7 @@ def conta_todas(img, LIMIAR, mostrar_passos):
             mask=mask
         )[0]
 
-        if media < LIMIAR:
+        if media < limiar_classifica:
             # ESFERA VIVA
             vivas.append((x, y, r, media))
             # cv2.circle(
@@ -156,8 +156,9 @@ def conta_todas(img, LIMIAR, mostrar_passos):
 st.set_page_config(layout="wide")
 st.title("CALCULADORA DE SOBREVIVÊNCIA DE MICROESFERAS")
 st.text("Esta é uma ferramenta focada em processar micrografias de espumas metálicas sintáticas para encontrar a taxa de sobrevivência das microesferas de vidro. " \
-"Adicione a imagem e, se ela tive rodapé, selecione a opção 'Remover Rodapé'. Teste a análise com o valor padrão de corte (190) para filtrar através da cor quais são as microesferas vivas e as mortas. " \
-"Na imagem analisada os pontos vermelhos indicam as esferas mortas e os pontos verdes indicam as esferas vivas.")
+"Adicione a imagem e, se ela tive rodapé, selecione a opção 'Remover Rodapé'. Teste a análise com o valor padrão de corte (190) para filtrar através da cor quais são as microesferas vivas e as mortas." \
+"Ajuste também o limiar de detcção para refinar o resultado. " \
+"Na imagem analisada os pontos vermelhos indicam as esferas mortas e os pontos verdes indicam as esferas vivas. É recomendado utilizar imagens de 500 a 200 micrometros de aproximação.")
 
 col1, col2 = st.columns([1,1])
 with col1: 
@@ -167,7 +168,9 @@ with col1:
     remover_rodape = st.toggle('Remover Rodapé')
 
     # valor de corte da intensidade
-    LIMIAR = st.slider ("Insira valor de corte para cor de 0 (preto) a 255 (branco)", 0, 255, 190, 10)
+    limiar_classifica = st.slider ("Limiar de corte para cor de 0 (preto) a 255 (branco)", 0, 255, 190, 10)
+
+    limiar_detecta = st.slider ("Limiar de Detecção: quanto menor, detecta mais esferas", 20, 40, 29, 1)
 
     if st.button("Analisar"):
         resultados = {
@@ -181,7 +184,7 @@ with col1:
         for img in uploaded_files: 
 
             # Realiza análises
-            num_vivas, num_total_esferas = conta_todas(img, LIMIAR, mostrar_passos=chk_mostrar_passos)
+            num_vivas, num_total_esferas = conta_todas(img, limiar_classifica, limiar_detecta, mostrar_passos=chk_mostrar_passos)
             img.seek(0)
 
             sobrevivencia = num_vivas/num_total_esferas
